@@ -1,7 +1,7 @@
 # Instructivo: cómo empezar a trabajar en un proyecto
 
 ## A. Proyecto que abro por primera vez
-1. Abre la carpeta del proyecto en VS Code y abre tu agente (Claude Code, OpenCode, Antigravity o Copilot).
+1. Abre la carpeta del proyecto en VS Code y abre tu agente (Claude Code, OpenCode, Antigravity, Copilot o Codex). En Codex, los comandos se escriben con `$` en lugar de `/`: `$bypp-memo-init`.
 2. `/bypp-memo-init` → crea `.memoryContext/`, enlaza `AGENTS.md`/`CLAUDE.md` y te pregunta el **modo**:
    - **propio**: lo inicié yo → código nuevo con mi estándar.
    - **heredado**: ya venía empezado → el agente imita lo que existe.

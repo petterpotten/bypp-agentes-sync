@@ -8,12 +8,47 @@ Para Windows 10/11 con Windows PowerShell 5.1 (ya incluido). No necesita permiso
 
 | Agente | Reglas globales | Comandos (skills) | Estándares por tecnología |
 |---|---|---|---|
-| Claude Code | `~/.claude/CLAUDE.md` (importa `RULES.md`) | `~/.claude/skills/` (enlace) | `~/.claude/rules/bypp` (enlace) |
-| OpenCode / oh-my-opencode | `~/.config/opencode/AGENTS.md` (copia) | lee `~/.claude/skills/` | los lee desde su ruta |
-| Antigravity | `~/.gemini/GEMINI.md` (copia) | `~/.gemini/config/skills/` (enlace) | los lee desde su ruta |
-| GitHub Copilot | `~/.copilot/copilot-instructions.md` (copia) | lee `~/.claude/skills/` | `~/.copilot/instructions/bypp-*.instructions.md` (copia) |
+| `Claude Code` | `~/.claude/CLAUDE.md` (importa `RULES.md`) | `~/.claude/skills/` (enlace) | `~/.claude/rules/bypp` (enlace) |
+| `OpenCode` (y oh-my-opencode) | `~/.config/opencode/AGENTS.md` (copia) | `~/.claude/skills/` (enlace compartido) | los lee desde su ruta |
+| `Antigravity` | `~/.gemini/GEMINI.md` (copia) | `~/.gemini/config/skills/` (enlace) | los lee desde su ruta |
+| `Copilot` | `~/.copilot/copilot-instructions.md` (copia) | `~/.claude/skills/` (enlace compartido; ver nota) | `~/.copilot/instructions/bypp-*.instructions.md` (copia) |
+| `Codex` | `~/.codex/AGENTS.md` (copia; respeta `CODEX_HOME`) | `~/.agents/skills/` (enlace) | los lee desde su ruta |
 
 Los enlaces se actualizan solos. Las copias las regenera `sincronizar.ps1`.
+
+**Notas de Codex**
+- Los comandos se invocan con `$` en lugar de `/`: `$bypp-memo`, `$bypp-entorno`.
+- Codex no respeta `disable-model-invocation`: puede usar una skill por su cuenta si cree que aplica (probado con codex-cli 0.180.0-alpha.5.1).
+- Si existe `AGENTS.override.md`, Codex lo usa en lugar de `AGENTS.md`. Es tuyo: `sincronizar.ps1` solo avisa.
+
+**Nota de Copilot**
+- Copilot CLI lee sus skills personales de `~/.copilot/skills` y `~/.agents/skills`, no de `~/.claude/skills` (probado con la versión 1.0.129). En la CLI solo verás los comandos si también activas Codex, que enlaza `~/.agents/skills`; aparecen una sola vez.
+- En VS Code depende del tipo de sesión: las sesiones Local, en desuso, leen `~/.claude/skills` y `~/.agents/skills`, así que con Codex activo podrías ver cada comando dos veces.
+
+## Elegir los agentes
+
+Sin configuración se sincronizan todos los agentes que tengan su carpeta en tu perfil. Para elegirlos, crea `config.local.psd1` (ver [Personalizar](#personalizar)) con la lista `Agentes`, usando los nombres de la tabla:
+
+```powershell
+@{
+    Agentes = 'Claude Code', 'OpenCode', 'Antigravity', 'Copilot'
+}
+```
+
+Al quitar un agente de la lista, `sincronizar.ps1` borra solo lo que generó para él: los enlaces a esta carpeta y los archivos con la marca `GENERADO`. Tus archivos no se tocan, y una carpeta de skills compartida se conserva mientras la use otro agente activo.
+
+### Agregar un agente nuevo
+
+Agrega una entrada a la tabla `$agentes` de `sincronizar.ps1`:
+
+```powershell
+@{ Nombre  = "MiAgente"
+   Carpeta = Join-Path $userHome ".miagente"               # si existe, se considera instalado
+   Reglas  = Join-Path $userHome ".miagente\AGENTS.md"
+   Formato = "copia"                                       # "import" solo si expande lineas @ruta
+   Skills  = Join-Path $userHome ".agents\skills"          # puede compartirse con otro agente
+   PorArchivo = $null }                                    # o una ruta, con FormatoPorArchivo "enlace" o "instructions"
+```
 
 ## Instalación
 
@@ -68,11 +103,12 @@ Estos dos archivos son tuyos: están en `.gitignore` y no se suben.
 
 **`config.local.psd1`**: opciones de la sincronización. Copia `config.local.example.psd1` con ese nombre.
 
-| Opción | Con `$true` | Con `$false` o sin archivo |
+| Opción | Qué hace | Si no está |
 |---|---|---|
-| `QuitarAtribucionIA` | Claude Code deja de agregar su atribución en commits y pull requests (clave `attribution` de `~/.claude/settings.json`) | No se toca `settings.json` |
+| `Agentes` | Lista de agentes que se sincronizan (ver [Elegir los agentes](#elegir-los-agentes)) | Todos los instalados |
+| `QuitarAtribucionIA` | Con `$true`, Claude Code deja de agregar su atribución en commits y pull requests (clave `attribution` de `~/.claude/settings.json`) | No se toca `settings.json` |
 
-Volver a `$false` no restaura la atribución: borra la clave `attribution` de `settings.json`.
+Volver `QuitarAtribucionIA` a `$false` no restaura la atribución: borra la clave `attribution` de `settings.json`.
 
 ## Contenido
 
@@ -101,7 +137,7 @@ $src = "$env:USERPROFILE\.bypp-agentes-sync"
 powershell -ExecutionPolicy Bypass -File "$src\activar-auto.ps1" -Desactivar
 
 # enlaces: se quita el enlace, no su contenido
-foreach ($d in ".claude\skills", ".claude\rules", ".gemini\config\skills") {
+foreach ($d in ".claude\skills", ".claude\rules", ".gemini\config\skills", ".agents\skills") {
     Get-ChildItem "$env:USERPROFILE\$d" -ErrorAction SilentlyContinue |
         Where-Object { $_.LinkType -and "$($_.Target)" -like "$src\*" } |
         ForEach-Object { [System.IO.Directory]::Delete($_.FullName) }
@@ -109,7 +145,7 @@ foreach ($d in ".claude\skills", ".claude\rules", ".gemini\config\skills") {
 
 # archivos generados
 foreach ($f in ".claude\CLAUDE.md", ".config\opencode\AGENTS.md", ".gemini\GEMINI.md",
-               ".copilot\copilot-instructions.md", ".copilot\instructions\bypp-*.instructions.md") {
+               ".copilot\copilot-instructions.md", ".copilot\instructions\bypp-*.instructions.md", ".codex\AGENTS.md") {
     Get-ChildItem "$env:USERPROFILE\$f" -ErrorAction SilentlyContinue |
         Where-Object { Select-String -LiteralPath $_.FullName -SimpleMatch "GENERADO por sincronizar.ps1", "@~/.bypp-agentes-sync/RULES.md" -Quiet } |
         Remove-Item
