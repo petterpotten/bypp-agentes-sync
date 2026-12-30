@@ -1,0 +1,12 @@
+# Personal: no se sube
+RULES.local.md
+config.local.psd1
+
+# Generado
+vigilar.log
+Microsoft/
+*.respaldo-*
+
+# Sistema
+.DS_Store
+Thumbs.db

@@ -1,0 +1,125 @@
+# bypp-agentes-sync
+
+Una sola carpeta con tus reglas, estándares y comandos para agentes de código, sincronizada con todos los que uses. Editas un archivo y el cambio llega a todos.
+
+Para Windows 10/11 con Windows PowerShell 5.1 (ya incluido). No necesita permisos de administrador.
+
+## Agentes soportados
+
+| Agente | Reglas globales | Comandos (skills) | Estándares por tecnología |
+|---|---|---|---|
+| Claude Code | `~/.claude/CLAUDE.md` (importa `RULES.md`) | `~/.claude/skills/` (enlace) | `~/.claude/rules/bypp` (enlace) |
+| OpenCode / oh-my-opencode | `~/.config/opencode/AGENTS.md` (copia) | lee `~/.claude/skills/` | los lee desde su ruta |
+| Antigravity | `~/.gemini/GEMINI.md` (copia) | `~/.gemini/config/skills/` (enlace) | los lee desde su ruta |
+| GitHub Copilot | `~/.copilot/copilot-instructions.md` (copia) | lee `~/.claude/skills/` | `~/.copilot/instructions/bypp-*.instructions.md` (copia) |
+
+Los enlaces se actualizan solos. Las copias las regenera `sincronizar.ps1`.
+
+## Instalación
+
+```powershell
+git clone -b production https://github.com/petterpotten/bypp-agentes-sync.git "$env:USERPROFILE\.bypp-agentes-sync"
+cd "$env:USERPROFILE\.bypp-agentes-sync"
+powershell -ExecutionPolicy Bypass -File .\sincronizar.ps1
+powershell -ExecutionPolicy Bypass -File .\activar-auto.ps1
+```
+
+- `sincronizar.ps1` conecta los agentes. Si ya tenías archivos propios en esas rutas, los respalda en `~/.bypp-agentes-sync-respaldos/<fecha>/` antes de reemplazarlos. Lo que quieras conservar, pásalo a `RULES.local.md`.
+- `activar-auto.ps1` deja un vigilante oculto que arranca con tu sesión y sincroniza cada vez que guardas un `.md` o `config.local.psd1`. Su registro es `vigilar.log`. Para quitarlo: `activar-auto.ps1 -Desactivar`.
+- Reinicia tu editor y tus agentes al terminar.
+
+> **Advertencia:** corre `sincronizar.ps1` solo desde `%USERPROFILE%\.bypp-agentes-sync`. Si lo corres desde otra copia de la carpeta, sobrescribe la instalada con esa copia.
+
+Para actualizar, corre `git pull` en la carpeta. Las versiones y sus notas están en [Releases](https://github.com/petterpotten/bypp-agentes-sync/releases).
+
+## Comandos
+
+| Comando | Para qué |
+|---|---|
+| `/memo-init` | Crea la memoria del proyecto (`.memoryContext/`) y declara su modo |
+| `/entorno` | Analiza el proyecto y da los comandos para preparar el entorno (`ejecutar` / `guardar`) |
+| `/memo` | Guarda una decisión o un hallazgo en la memoria |
+| `/memo-sync` | Compara la memoria con los commits y propone correcciones |
+
+Guía de uso paso a paso: [docs/INICIO.md](docs/INICIO.md).
+
+## Modos de proyecto
+
+Cada proyecto declara su modo en el `AGENTS.md` de la raíz:
+
+```markdown
+## Estándar
+modo: propio
+```
+
+| Modo | Qué hace el agente |
+|---|---|
+| `propio` | El código nuevo sigue los estándares bypp (`rules/`) |
+| `heredado` | Imita las convenciones que ya tiene el proyecto |
+| `empresa` | Sigue el documento indicado en `estandar: ruta/al/documento.md`; bypp solo llena los huecos |
+
+Sin declaración, el agente lo trata como heredado y pregunta al primer cambio de código.
+
+## Personalizar
+
+Estos dos archivos son tuyos: están en `.gitignore` y no se suben.
+
+**`RULES.local.md`**: tus reglas personales. Créalo en la raíz de la carpeta y se agrega después de `RULES.md` en todos los agentes.
+
+**`config.local.psd1`**: opciones de la sincronización. Copia `config.local.example.psd1` con ese nombre.
+
+| Opción | Con `$true` | Con `$false` o sin archivo |
+|---|---|---|
+| `QuitarAtribucionIA` | Claude Code deja de agregar su atribución en commits y pull requests (clave `attribution` de `~/.claude/settings.json`) | No se toca `settings.json` |
+
+Volver a `$false` no restaura la atribución: borra la clave `attribution` de `settings.json`.
+
+## Contenido
+
+```
+bypp-agentes-sync/
+├── RULES.md                   # reglas globales
+├── rules/                     # estándares: C#/.NET, Laravel + Vue, MySQL y SQL Server
+├── skills/                    # los comandos
+├── plantillas/                # esquema base de MySQL que usa rules/mysql.md
+├── docs/INICIO.md             # guía de uso
+├── extras/limpiar.ps1         # opcional: respalda carpetas de herramientas que ya no usas
+├── config.local.example.psd1  # ejemplo de opciones personales
+├── sincronizar.ps1            # conecta los agentes
+├── vigilar.ps1                # sincroniza al guardar
+└── activar-auto.ps1           # activa o desactiva el vigilante
+```
+
+La plantilla de MySQL es una referencia: se toman las tablas necesarias y se convierten a migraciones. No la ejecutes sobre la base de un proyecto.
+
+## Desinstalar
+
+1. Quita el vigilante, los enlaces y los archivos generados. Este bloque solo toca lo que creó la herramienta:
+
+```powershell
+$src = "$env:USERPROFILE\.bypp-agentes-sync"
+powershell -ExecutionPolicy Bypass -File "$src\activar-auto.ps1" -Desactivar
+
+# enlaces: se quita el enlace, no su contenido
+foreach ($d in ".claude\skills", ".claude\rules", ".gemini\config\skills") {
+    Get-ChildItem "$env:USERPROFILE\$d" -ErrorAction SilentlyContinue |
+        Where-Object { $_.LinkType -and "$($_.Target)" -like "$src\*" } |
+        ForEach-Object { [System.IO.Directory]::Delete($_.FullName) }
+}
+
+# archivos generados
+foreach ($f in ".claude\CLAUDE.md", ".config\opencode\AGENTS.md", ".gemini\GEMINI.md",
+               ".copilot\copilot-instructions.md", ".copilot\instructions\bypp-*.instructions.md") {
+    Get-ChildItem "$env:USERPROFILE\$f" -ErrorAction SilentlyContinue |
+        Where-Object { Select-String -LiteralPath $_.FullName -SimpleMatch "GENERADO por sincronizar.ps1", "@~/.bypp-agentes-sync/RULES.md" -Quiet } |
+        Remove-Item
+}
+```
+
+2. Si tenías archivos propios, recupéralos de `~/.bypp-agentes-sync-respaldos/`.
+3. Si usaste `QuitarAtribucionIA`, borra la clave `attribution` de `~/.claude/settings.json`.
+4. Borra la carpeta `%USERPROFILE%\.bypp-agentes-sync`.
+
+## Licencia
+
+[MIT](LICENSE). Autor: Pedro Potenciano ([petterpotten](https://github.com/petterpotten)).
