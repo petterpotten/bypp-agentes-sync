@@ -1,0 +1,37 @@
+name: release
+
+on:
+  push:
+    branches: [production]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Calcular version y notas
+        id: version
+        run: bash .github/scripts/version.sh
+      - name: Publicar tag, Release y zip
+        if: steps.version.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          zip="bypp-agentes-sync-${VERSION}.zip"
+          git archive --format=zip --prefix=bypp-agentes-sync/ -o "$zip" HEAD
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$VERSION" -m "$VERSION"
+          git push origin "refs/tags/$VERSION"
+          gh release create "$VERSION" "$zip" --verify-tag --title "$VERSION" --notes-file notas.md
