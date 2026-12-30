@@ -1,10 +1,10 @@
 ---
-name: memo-init
-description: Crea la estructura .memoryContext en el proyecto actual (índice, overview, decisiones) y deja enlazadas las instrucciones del proyecto. Usar SOLO cuando el usuario escriba /memo-init o lo pida explícitamente.
+name: bypp-memo-init
+description: Crea la estructura .memoryContext en el proyecto actual (índice, overview, decisiones) y deja enlazadas las instrucciones del proyecto. Usar SOLO cuando el usuario escriba /bypp-memo-init o lo pida explícitamente.
 disable-model-invocation: true
 ---
 
-# /memo-init — crear la memoria del proyecto
+# /bypp-memo-init — crear la memoria del proyecto
 
 1. Si `.memoryContext/` ya existe, NO lo sobrescribas: si falta `INDEX.md`, créalo listando los archivos existentes (lee solo las primeras líneas de cada uno para describirlos). Luego salta al paso 4.
 

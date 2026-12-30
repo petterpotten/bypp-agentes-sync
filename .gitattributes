@@ -1,0 +1,10 @@
+# Scripts de Actions: siempre LF
+*.sh text eol=lf
+*.yml text eol=lf
+
+# Fuera del zip de los releases
+.github export-ignore
+.gitattributes export-ignore
+.memoryContext export-ignore
+AGENTS.md export-ignore
+CLAUDE.md export-ignore
