@@ -130,7 +130,7 @@ Busca también la tabla y la columna en modelos, FormRequests, DataAccess, seede
 - Seeders de catálogos repetibles (`updateOrCreate` por clave de negocio) y separados de los datos de prueba, que no corren en producción.
 
 ## 10. Proponer algo distinto
-Si otra estructura conviene más, no la apliques en silencio: explica qué regla cambia, por qué, qué ventaja y qué costo tiene, y espera confirmación. Si se aprueba, sugiere registrarla con `/memo`.
+Si otra estructura conviene más, no la apliques en silencio: explica qué regla cambia, por qué, qué ventaja y qué costo tiene, y espera confirmación. Si se aprueba, sugiere registrarla con `/bypp-memo`.
 
 ## Plantilla de catálogo
 ```php

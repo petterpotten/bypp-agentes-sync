@@ -36,10 +36,10 @@ Para actualizar, corre `git pull` en la carpeta. Las versiones y sus notas está
 
 | Comando | Para qué |
 |---|---|
-| `/memo-init` | Crea la memoria del proyecto (`.memoryContext/`) y declara su modo |
-| `/entorno` | Analiza el proyecto y da los comandos para preparar el entorno (`ejecutar` / `guardar`) |
-| `/memo` | Guarda una decisión o un hallazgo en la memoria |
-| `/memo-sync` | Compara la memoria con los commits y propone correcciones |
+| `/bypp-memo-init` | Crea la memoria del proyecto (`.memoryContext/`) y declara su modo |
+| `/bypp-entorno` | Analiza el proyecto y da los comandos para preparar el entorno (`ejecutar` / `guardar`) |
+| `/bypp-memo` | Guarda una decisión o un hallazgo en la memoria |
+| `/bypp-memo-sync` | Compara la memoria con los commits y propone correcciones |
 
 Guía de uso paso a paso: [docs/INICIO.md](docs/INICIO.md).
 

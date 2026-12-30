@@ -33,9 +33,9 @@ estandar: ruta/al/documento.md   # solo en modo empresa
 ## 3. Memoria de proyecto (.memoryContext)
 - Conocimiento del proyecto en `.memoryContext/`, con índice en `.memoryContext/INDEX.md`.
 - Al iniciar una tarea: si existe `INDEX.md`, léelo y abre SOLO los archivos relevantes. Nunca leas la carpeta entera.
-- Si no existe, no lo crees por tu cuenta (el usuario usa `/memo-init`).
-- Solo escribe en `.memoryContext/` cuando se pida (`/memo`, `/memo-sync` o explícitamente).
-- Al cerrar una tarea que cambió arquitectura, comandos, configuración, infraestructura o reglas de negocio, sugiere en una línea `/memo` o `/memo-sync`.
+- Si no existe, no lo crees por tu cuenta (el usuario usa `/bypp-memo-init`).
+- Solo escribe en `.memoryContext/` cuando se pida (`/bypp-memo`, `/bypp-memo-sync` o explícitamente).
+- Al cerrar una tarea que cambió arquitectura, comandos, configuración, infraestructura o reglas de negocio, sugiere en una línea `/bypp-memo` o `/bypp-memo-sync`.
 - Si el código contradice la memoria, avisa en lugar de elegir.
 - Los cambios a `.memoryContext/` van en el mismo commit que el código que los motivó: inclúyelos en el commit que sugieras (ver sección 8).
 

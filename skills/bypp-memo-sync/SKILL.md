@@ -1,12 +1,12 @@
 ---
-name: memo-sync
-description: Revisa si .memoryContext quedó desactualizado respecto al código (cambios en git desde la última actualización de cada archivo) y propone correcciones. Usar cuando el usuario escriba /memo-sync o lo pida.
+name: bypp-memo-sync
+description: Revisa si .memoryContext quedó desactualizado respecto al código (cambios en git desde la última actualización de cada archivo) y propone correcciones. Usar cuando el usuario escriba /bypp-memo-sync o lo pida.
 disable-model-invocation: true
 ---
 
-# /memo-sync — poner al día la memoria del proyecto
+# /bypp-memo-sync — poner al día la memoria del proyecto
 
-1. Si no existe `.memoryContext/INDEX.md`, sugiere `/memo-init` y detente.
+1. Si no existe `.memoryContext/INDEX.md`, sugiere `/bypp-memo-init` y detente.
 
 2. Lee `INDEX.md` y, de cada archivo listado, SOLO el frontmatter (`updated:`). No leas los cuerpos todavía.
    - Anota entradas del índice que apuntan a archivos inexistentes y archivos de `.memoryContext/` que no están en el índice.
@@ -27,4 +27,4 @@ disable-model-invocation: true
    `archivo de memoria — qué quedó viejo — cambio propuesto`
    Si todo está al día, responde "Memoria al día" y termina.
 
-6. Con el sí del usuario, aplica los cambios igual que `/memo` (corregir, no duplicar; actualizar `updated:` e `INDEX.md`) y sugiere incluir `.memoryContext/` en el mismo commit que el código, con un mensaje propuesto. No hagas el commit: lo hace el usuario.
+6. Con el sí del usuario, aplica los cambios igual que `/bypp-memo` (corregir, no duplicar; actualizar `updated:` e `INDEX.md`) y sugiere incluir `.memoryContext/` en el mismo commit que el código, con un mensaje propuesto. No hagas el commit: lo hace el usuario.

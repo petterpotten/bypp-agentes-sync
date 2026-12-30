@@ -1,16 +1,16 @@
 ---
-name: entorno
-description: Analiza el proyecto actual y entrega, en orden, los comandos para preparar el entorno en Windows (prerrequisitos, dependencias, configuración, base de datos, ejecutar y probar). Usar SOLO cuando el usuario escriba /entorno o lo pida.
+name: bypp-entorno
+description: Analiza el proyecto actual y entrega, en orden, los comandos para preparar el entorno en Windows (prerrequisitos, dependencias, configuración, base de datos, ejecutar y probar). Usar SOLO cuando el usuario escriba /bypp-entorno o lo pida.
 disable-model-invocation: true
 argument-hint: "[opcional: ejecutar | guardar]"
 ---
 
-# /entorno — qué necesito para correr este proyecto
+# /bypp-entorno — qué necesito para correr este proyecto
 
 Argumento: $ARGUMENTS
 - Sin argumento: solo analiza y muestra los comandos. No instales nada.
 - `ejecutar`: después de mostrar la lista, ejecuta los pasos uno por uno, pidiendo confirmación antes de cada instalación o cambio.
-- `guardar`: al final, guarda el resultado en `.memoryContext/03-comandos.md` (como `/memo`).
+- `guardar`: al final, guarda el resultado en `.memoryContext/03-comandos.md` (como `/bypp-memo`).
 
 ## 1. Detectar (solo lectura, sin leer todo el código)
 Si existe `.memoryContext/03-comandos.md`, léelo primero y úsalo como punto de partida.

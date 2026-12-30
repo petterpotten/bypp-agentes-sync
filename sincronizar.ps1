@@ -10,6 +10,7 @@ $userHome = $env:USERPROFILE
 $src      = Join-Path $env:USERPROFILE ".bypp-agentes-sync"
 $srcRef   = "~/" + (Split-Path $src -Leaf)   # la misma ruta, como se escribe en las reglas
 $oldName  = "bypetterpotten"                 # nombre anterior: solo para reconocer y limpiar esa instalacion
+$oldSkills = "memo", "memo-init", "memo-sync", "entorno"   # nombres anteriores de las skills (ahora bypp-*): solo para quitar sus enlaces
 $stamp    = Get-Date -Format "yyyyMMdd-HHmmss"
 $utf8     = New-Object System.Text.UTF8Encoding $false   # UTF-8 sin BOM
 $backups  = "$src-respaldos\$stamp"   # fuera de las carpetas de las herramientas
@@ -58,6 +59,20 @@ function Link-Dir($link, $target) {
     } catch {
         Copy-Item $target $link -Recurse -Force
         Write-Host "  Copiado (no se pudo enlazar): $link -> vuelve a correr el script tras editar"
+    }
+}
+
+function Remove-OldSkillLinks($dir) {
+    # Quita los enlaces con los nombres anteriores, solo si apuntan a esta fuente o a la instalacion vieja.
+    # Carpetas reales, enlaces ajenos y skills que sigan existiendo con ese nombre no se tocan.
+    foreach ($n in $oldSkills) {
+        $link = Join-Path $dir $n
+        if (($skills.Name -contains $n) -or -not (Is-Link $link)) { continue }
+        $target = [string](Get-Item $link -Force).Target
+        if ($target -like "$src\*" -or $target -like "$userHome\.$oldName\*") {
+            [System.IO.Directory]::Delete($link)   # quita el enlace, no el destino
+            Write-Host "  Quitado enlace viejo: $link"
+        }
     }
 }
 
@@ -150,6 +165,7 @@ $claudeStub = "<!-- No edites aqui: las reglas viven en $srcRef/RULES.md -->`n@$
 if ($hasLocal) { $claudeStub += "@$srcRef/RULES.local.md`n" }
 $claudeStub += "`nSi alguna linea con @ no se expandio, lee y sigue ese archivo.`n"
 Write-Managed (Join-Path $claudeDir "CLAUDE.md") $claudeStub
+Remove-OldSkillLinks (Join-Path $claudeDir "skills")
 foreach ($s in $skills) { Link-Dir (Join-Path $claudeDir "skills\$($s.Name)") $s.FullName }
 foreach ($r in $ruleFiles) {   # copias sueltas de la primera version -> respaldo (evita duplicados)
     $old = Join-Path $claudeDir "rules\$($r.Name)"
@@ -169,10 +185,10 @@ Write-Managed (Join-Path $userHome ".config\opencode\AGENTS.md") $generated
 # 4) Antigravity  (~/.gemini)
 Write-Host "`nAntigravity:"
 Write-Managed (Join-Path $userHome ".gemini\GEMINI.md") $generated
+# enlaces de la primera version en ~/.agents/skills: se quitan porque Copilot tambien lee esa carpeta (duplicados)
+Remove-OldSkillLinks (Join-Path $userHome ".agents\skills")
+Remove-OldSkillLinks (Join-Path $userHome ".gemini\config\skills")
 foreach ($s in $skills) {
-    # enlaces de la version anterior en ~/.agents/skills: se quitan porque Copilot tambien lee esa carpeta (duplicados)
-    $oldLink = Join-Path $userHome ".agents\skills\$($s.Name)"
-    if (Is-Link $oldLink) { [System.IO.Directory]::Delete($oldLink); Write-Host "  Quitado enlace viejo: $oldLink" }
     Link-Dir (Join-Path $userHome ".gemini\config\skills\$($s.Name)") $s.FullName
 }
 
