@@ -14,4 +14,4 @@ resumen: Sincronizar, probar en un perfil simulado y publicar una versión.
 1. Commits en `develop` con Conventional Commits y push.
 2. `gh pr create --base production --head develop`
 3. Con el check `gitleaks` en verde: `gh pr merge --merge` (sin squash y sin borrar `develop`).
-4. `release.yml` crea el tag, el Release y el zip. Verifica con `gh release view`.
+4. Con cada push a `production`, `release.yml` crea el tag, el Release y el zip. Verifica con `gh release view`.

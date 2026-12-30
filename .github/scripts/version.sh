@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 # Calcula la siguiente version semver con Conventional Commits desde el ultimo tag v*.
-# Escribe version=vX.Y.Z en $GITHUB_OUTPUT (vacio si no hay nada que publicar) y las notas en notas.md.
-#   feat -> minor, fix -> patch, "!" o BREAKING CHANGE -> major; sin tags previos -> v0.1.0
+# Cada push a production publica una version. Escribe version=vX.Y.Z en $GITHUB_OUTPUT y las notas en notas.md.
+#   feat -> minor, "!" o BREAKING CHANGE -> major, cualquier otro commit -> patch; sin tags previos -> v0.1.0
+#   version= queda vacio solo si el commit ya tiene tag (por ejemplo, al repetir el workflow).
 set -euo pipefail
 
 out="${GITHUB_OUTPUT:-/dev/stdout}"
 last="$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)"
 range="${last:+$last..}HEAD"
+
+if [[ -n "$last" && "$(git rev-parse "$last^{commit}")" == "$(git rev-parse HEAD)" ]]; then
+  echo "Este commit ya tiene el tag $last: no se crea otro."
+  echo "version=" >> "$out"
+  exit 0
+fi
 
 breaking=""; feat=""; fix=""; other=""
 while IFS= read -r hash; do
@@ -31,11 +38,7 @@ else
   IFS=. read -r major minor patch <<<"${last#v}"
   if   [[ -n "$breaking" ]]; then version="v$((major + 1)).0.0"
   elif [[ -n "$feat" ]];     then version="v$major.$((minor + 1)).0"
-  elif [[ -n "$fix" ]];      then version="v$major.$minor.$((patch + 1))"
-  else
-    echo "Sin commits feat, fix ni cambios incompatibles desde $last: no se publica."
-    echo "version=" >> "$out"
-    exit 0
+  else                            version="v$major.$minor.$((patch + 1))"
   fi
 fi
 
@@ -44,6 +47,7 @@ fi
   if [[ -n "$feat" ]];     then printf '## Novedades\n%s\n' "$feat"; fi
   if [[ -n "$fix" ]];      then printf '## Correcciones\n%s\n' "$fix"; fi
   if [[ -n "$other" ]];    then printf '## Otros\n%s\n' "$other"; fi
+  if [[ -z "$breaking$feat$fix$other" ]]; then echo "Sin commits nuevos."; fi
 } > notas.md
 
 echo "version=$version" >> "$out"
