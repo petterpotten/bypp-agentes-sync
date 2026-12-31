@@ -18,7 +18,7 @@ Los enlaces se actualizan solos. Las copias las regenera `sincronizar.ps1`.
 
 **Notas de Codex**
 - Los comandos se invocan con `$` en lugar de `/`: `$bypp-memo`, `$bypp-entorno`.
-- Codex no respeta `disable-model-invocation`: puede usar una skill por su cuenta si cree que aplica (probado con codex-cli 0.180.0-alpha.5.1).
+- Codex no respeta `disable-model-invocation`. Para que no use una skill por su cuenta, cada una trae `agents/openai.yaml` con `allow_implicit_invocation: false` (probado con codex-cli 0.180.0-alpha.5.1). Si agregas una skill que solo deba correr cuando la pidas, incluye ese archivo.
 - Si existe `AGENTS.override.md`, Codex lo usa en lugar de `AGENTS.md`. Es tuyo: `sincronizar.ps1` solo avisa.
 
 **Nota de Copilot**
