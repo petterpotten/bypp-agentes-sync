@@ -46,7 +46,8 @@ Solo revisa. No instala, restaura, actualiza ni modifica nada, tampoco las herra
    - Directa o transitiva; producción o desarrollo.
    - Aviso (CVE/GHSA con enlace) y severidad. Si la herramienta no la da, dilo; no la supongas.
    - Si el cambio es mayor. En `0.x`, un cambio de la segunda cifra también lo es.
-   - Comando exacto para aplicarlo a mano y carpeta donde se ejecuta. Si no hay uno seguro, dilo en su lugar.
+   - Comando exacto para simularlo y para aplicarlo a mano, y carpeta donde se ejecutan. Si no hay uno seguro, dilo en su lugar. No ejecutes ninguno, tampoco la simulación.
+   - Revisa los scripts del proyecto que correrían al actualizar. Si pueden modificar otros archivos o correr migraciones, muestra el comando sin scripts y los pasos necesarios después.
    Agrupa los avisos de un mismo paquete en un solo hallazgo. Cierra con lo no verificado y la acción recomendada.
    No inventes CVE, versiones ni severidades: solo lo que devuelvan las herramientas o las fuentes oficiales.
 
