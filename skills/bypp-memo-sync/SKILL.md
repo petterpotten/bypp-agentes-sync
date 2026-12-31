@@ -25,6 +25,8 @@ disable-model-invocation: true
 
 5. Presenta una lista corta y espera confirmación:
    `archivo de memoria — qué quedó viejo — cambio propuesto`
-   Si todo está al día, responde "Memoria al día" y termina.
+   Si todo está al día, responde "Memoria al día" y pasa al paso 7.
 
 6. Con el sí del usuario, aplica los cambios igual que `/bypp-memo` (corregir, no duplicar; actualizar `updated:` e `INDEX.md`) y sugiere incluir `.memoryContext/` en el mismo commit que el código, con un mensaje propuesto. No hagas el commit: lo hace el usuario.
+
+7. Al terminar, también si todo estaba al día, sugiere en una línea `/bypp-deps-info` para revisar las dependencias. No lo ejecutes.

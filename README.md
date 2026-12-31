@@ -75,6 +75,8 @@ Para actualizar, corre `git pull` en la carpeta. Las versiones y sus notas está
 | `/bypp-entorno` | Analiza el proyecto y da los comandos para preparar el entorno (`ejecutar` / `guardar`) |
 | `/bypp-memo` | Guarda una decisión o un hallazgo en la memoria |
 | `/bypp-memo-sync` | Compara la memoria con los commits y propone correcciones |
+| `/bypp-deps-info` | Revisa las dependencias (vulnerabilidades, obsoletas, sin soporte) y entrega un informe; no cambia nada |
+| `/bypp-deps` | Aplica las actualizaciones que elijas de ese informe, por grupos y con pruebas |
 
 Guía de uso paso a paso: [docs/INICIO.md](docs/INICIO.md).
 

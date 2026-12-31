@@ -32,6 +32,8 @@
 | `/bypp-entorno` | Analizar el proyecto y dar los comandos para preparar el entorno (`ejecutar` / `guardar`) |
 | `/bypp-memo` | Guardar una decisión o hallazgo |
 | `/bypp-memo-sync` | Detectar memoria desactualizada contra los commits |
+| `/bypp-deps-info` | Revisar vulnerabilidades, paquetes obsoletos y versiones sin soporte, sin cambiar nada |
+| `/bypp-deps` | Aplicar las actualizaciones que elija del informe de `/bypp-deps-info` |
 
 ## F. Mis reglas globales
 - Se editan solo en `%USERPROFILE%\.bypp-agentes-sync\` (`RULES.md`, `rules\`, `skills\`). Lo personal va en `RULES.local.md`, que no se sube al repo.
