@@ -1,0 +1,4 @@
+# Codex no respeta disable-model-invocation: esto evita que use la skill por su cuenta.
+# Se sigue invocando con $bypp-memo.
+policy:
+  allow_implicit_invocation: false

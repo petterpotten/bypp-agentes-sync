@@ -3,5 +3,7 @@ updated: 2026-12-30
 resumen: Dudas abiertas.
 ---
 # Dudas abiertas
-- ¿Enlazar también `~/.copilot/skills`? Copilot CLI no ve las skills si Codex está inactivo.
-- ¿Agregar `agents/openai.yaml` a las skills para que Codex no las use por su cuenta?
+- Ninguna por ahora.
+
+## Descartadas
+- Enlazar `~/.copilot/skills` para Copilot CLI: no se usa. Retomar si se instala (ver ADR-003).
